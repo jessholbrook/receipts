@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import { track } from "@/lib/track";
 import Link from "next/link";
 import { submitEntry, SubmitState } from "./actions";
@@ -97,7 +97,18 @@ export default function SubmitForm() {
   }
 
   return (
-    <form action={action} className="form" noValidate>
+    <form
+      action={action}
+      // React resets a form after its action runs, which wiped every field when validation failed.
+      // Submitting from here keeps what people typed; without JavaScript the action still posts.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="form"
+      noValidate
+    >
       {state.error && (
         <div className="notice error" role="alert">
           {state.error}

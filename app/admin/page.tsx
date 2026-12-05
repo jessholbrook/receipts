@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import type { Submission } from "@/lib/types";
-import { approve, getToken, logout, reject } from "./actions";
+import { approve, getToken, logout, markFeedback, reject } from "./actions";
 import LoginForm from "./LoginForm";
 import ReviewChecklist from "./ReviewChecklist";
 import SourceCheck from "./SourceCheck";
@@ -10,7 +10,7 @@ import SourceCheck from "./SourceCheck";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Moderation", robots: { index: false } };
 
-const TABS = ["pending", "approved", "rejected", "all", "activity"] as const;
+const TABS = ["pending", "approved", "rejected", "all", "feedback", "activity"] as const;
 
 // What each event means, in the order worth reading them.
 const EVENT_LABELS: Record<string, string> = {
@@ -25,9 +25,11 @@ const EVENT_LABELS: Record<string, string> = {
   show_all: "Expanded an evidence section",
   sheet_open: "Opened phone filters",
   submit_success: "Submitted a case",
+  feedback_sent: "Sent feedback",
 };
 
 type EventRow = { name: string; events: number; detail: { key: string; n: number }[] };
+type FeedbackRow = { id: string; created_at: string; message: string; email: string | null; page: string | null; handled: boolean };
 
 export default async function AdminPage({
   searchParams,
@@ -50,11 +52,15 @@ export default async function AdminPage({
 
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? sp.tab! : "pending";
   const isActivity = tab === "activity";
+  const isFeedback = tab === "feedback";
   const { data, error } = isActivity
     ? await supabase().rpc("admin_event_summary", { token, days: 30 })
-    : await supabase().rpc("admin_list_submissions", { token, which: tab });
-  const items = (isActivity ? [] : data ?? []) as Submission[];
+    : isFeedback
+      ? await supabase().rpc("admin_list_feedback", { token, which: "open" })
+      : await supabase().rpc("admin_list_submissions", { token, which: tab });
+  const items = (isActivity || isFeedback ? [] : data ?? []) as Submission[];
   const activity = (isActivity ? data ?? [] : []) as EventRow[];
+  const feedback = (isFeedback ? data ?? [] : []) as FeedbackRow[];
 
   return (
     <div className="wrap">
@@ -124,7 +130,39 @@ export default async function AdminPage({
 
       {tab === "pending" && !error && <ReviewChecklist open={items.length > 0} />}
 
-      {!isActivity && !error && items.length === 0 && <div className="empty">Nothing here.</div>}
+      {isFeedback && !error && (
+        <section className="feedback-list">
+          <p className="hint">
+            Open feedback from the site&rsquo;s feedback form, newest first. Mark it handled once you&rsquo;ve read or
+            answered it.
+          </p>
+          {feedback.length === 0 ? (
+            <div className="empty">No open feedback.</div>
+          ) : (
+            <ul>
+              {feedback.map((f) => (
+                <li key={f.id} className="queue-item">
+                  <div className="receipt-top" style={{ marginBottom: 8 }}>
+                    <span>{new Date(f.created_at).toLocaleString("en-US")}</span>
+                    <span style={{ textTransform: "none" }}>{f.page ? <a href={f.page}>{f.page}</a> : "no page"}</span>
+                  </div>
+                  <p style={{ margin: "0 0 10px", whiteSpace: "pre-wrap" }}>{f.message}</p>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+                    <span className="hint">{f.email ? <a href={`mailto:${f.email}`}>{f.email}</a> : "No email left"}</span>
+                    <form action={markFeedback}>
+                      <input type="hidden" name="id" value={f.id} />
+                      <input type="hidden" name="value" value="true" />
+                      <button className="btn secondary">Mark handled</button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {!isActivity && !isFeedback && !error && items.length === 0 && <div className="empty">Nothing here.</div>}
 
       <div className="queue">
         {items.map((s) => (

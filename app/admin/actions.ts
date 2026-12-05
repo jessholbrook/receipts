@@ -63,3 +63,15 @@ export async function reject(fd: FormData) {
   if (error) redirect(`/admin?err=${encodeURIComponent(error.message)}`);
   redirect(`/admin?ok=${encodeURIComponent("Rejected.")}`);
 }
+
+export async function markFeedback(fd: FormData) {
+  const token = await getToken();
+  if (!token) redirect("/admin");
+  const { error } = await supabase().rpc("admin_set_feedback_handled", {
+    token,
+    feedback_id: String(fd.get("id")),
+    value: String(fd.get("value")) !== "false",
+  });
+  if (error) redirect(`/admin?tab=feedback&err=${encodeURIComponent(error.message)}`);
+  redirect(`/admin?tab=feedback&ok=${encodeURIComponent("Updated.")}`);
+}

@@ -7,6 +7,8 @@ import "./evidence-map.css";
 import { Analytics } from "@vercel/analytics/next";
 import TrackClicks from "@/components/TrackClicks";
 import ThemeToggle from "@/components/ThemeToggle";
+import FeedbackLink from "@/components/FeedbackLink";
+import { Suspense } from "react";
 import { themeInitScript } from "@/lib/theme";
 
 // One grotesque for everything, in the Swiss manner (Fred Troller's Geigy work set in Akzidenz).
@@ -80,7 +82,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span>
               <Link href="/about">about</Link> · <Link href="/how-we-rate">how we rate</Link> ·{" "}
               <Link href="/submit">submit</Link> ·{" "}
-              <a href="https://github.com/jessholbrook/receipts">source</a>
+              <Suspense fallback={<Link href="/feedback">feedback</Link>}>
+                <FeedbackLink />
+              </Suspense>{" "}
+              · <a href="https://github.com/jessholbrook/receipts">source</a>
             </span>
           </div>
         </footer>

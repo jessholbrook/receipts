@@ -250,6 +250,8 @@ The review checklist emphasizes two recurring problems: headline figures that th
 
 The source checker reads HTML, PDFs, and Medium posts through RSS. It looks for key figures and shows matching source sentences. It flags missing headline numbers, claims supported only by later sources, and unsupported figures in section endings. **A text match isn't proof. Read the sentence and its context.** Use “Re-check edited JSON” after making changes.
 
+Site feedback arrives in the **feedback** tab: the message, an optional reply email, and the page it was sent from. Mark each one handled once it's read or answered. The form is at `/feedback`, linked from every page footer, entry pages, and About; anyone can send feedback, and nobody can read it through the public API (`supabase/migrations/0007_feedback.sql`).
+
 Because the checker fetches submitted URLs, its endpoint is moderator-only. It rejects private/internal destinations and nonstandard ports at every redirect hop, with an 8 MB and 12 second cap per source. See [`lib/sourcecheck.ts`](lib/sourcecheck.ts) and [`app/admin/source-check/route.ts`](app/admin/source-check/route.ts).
 
 ## Sharing, caching, and analytics
@@ -271,6 +273,7 @@ That opt-in sends events to the configured database. Remove the key to turn it o
 ## Contribute
 
 - **Have a case?** [Submit a receipt](https://www.researchreceipts.org/submit). Include what research found, what changed, the outcome, and any sources or caveats you can share.
+- **Something confusing or missing?** [Send feedback](https://www.researchreceipts.org/feedback). It goes to a person, not a public page.
 - **Found a mistake?** [Open an issue](https://github.com/jessholbrook/receipts/issues/new) with the receipt link, correction, and supporting source.
 - **Changing code or content?** Open a PR with the problem, resulting behavior, and relevant checks. Keep evidence labels and source claims consistent with the editorial rules.
 

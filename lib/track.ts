@@ -13,7 +13,8 @@ export type EventName =
   | "sheet_open"
   | "show_all"
   | "submit_success"
-  | "share_landing";
+  | "share_landing"
+  | "feedback_sent";
 
 const URL_ = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://iuqkvydewbmxrmuvoinx.supabase.co") + "/rest/v1/events";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_lfL1h-Xyw7j1YzaZ121cgQ_l4FIQv-5";

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import ResultCircles from "@/components/ResultCircles";
+import FeedbackLink from "@/components/FeedbackLink";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { shareMeta } from "@/lib/share";
@@ -228,7 +230,11 @@ export default async function EntryPage({ params }: { params: Promise<{ slug: st
             Spot an error or a better source?{" "}
             <a href={`https://github.com/jessholbrook/receipts/issues/new?title=${encodeURIComponent("Correction: " + e.title)}`}>
               Suggest a correction
-            </a>
+            </a>{" "}
+            on GitHub, or{" "}
+            <Suspense fallback={<Link href="/feedback">send feedback</Link>}>
+              <FeedbackLink>send feedback</FeedbackLink>
+            </Suspense>
             .
           </p>
         </aside>

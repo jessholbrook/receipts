@@ -83,6 +83,10 @@ export default async function About() {
             <a href="https://github.com/jessholbrook/receipts/issues/new">Open an issue on GitHub</a> with the
             correction and a link.
           </li>
+          <li>
+            Something confusing, missing or broken? <Link href="/feedback?from=%2Fabout">Send feedback</Link>. It goes
+            to a person, not a public page.
+          </li>
         </ul>
       </div>
     </div>
